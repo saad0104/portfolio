@@ -162,6 +162,26 @@ const mediumProfile = mediumProfileUrl();
     )
   }
 
+  <Section id="about" kicker="About me" title="A bit about me">
+    <div class="about">
+      {site.about.map((paragraph) => (
+        <p>{paragraph}</p>
+      ))}
+    </div>
+  </Section>
+
+  {
+    education.length > 0 && (
+      <Section id="education" kicker="Education" title="Where I study">
+        <div class="rows">
+          {education.map((item) => (
+            <EducationRow item={item} />
+          ))}
+        </div>
+      </Section>
+    )
+  }
+
   {
     currentWork.length > 0 && (
       <Section
@@ -250,26 +270,6 @@ const mediumProfile = mediumProfileUrl();
             </a>
           </p>
         )}
-      </Section>
-    )
-  }
-
-  <Section id="about" kicker="About me" title="A bit about me">
-    <div class="about">
-      {site.about.map((paragraph) => (
-        <p>{paragraph}</p>
-      ))}
-    </div>
-  </Section>
-
-  {
-    education.length > 0 && (
-      <Section id="education" kicker="Education" title="Where I study">
-        <div class="rows">
-          {education.map((item) => (
-            <EducationRow item={item} />
-          ))}
-        </div>
       </Section>
     )
   }

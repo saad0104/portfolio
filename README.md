@@ -49,7 +49,7 @@ public/
 ```
 
 The homepage order is defined in `src/pages/index.astro`:
-**Hero → Research (interests, projects, publications, profiles, collaboration) → Currently working on → Projects → Writing → About → Education → Skills → Certifications → Outside academia → Contact.**
+**Hero → Research (interests, projects, publications, profiles, collaboration) → About → Education → Currently working on → Projects → Writing → Skills → Certifications → Outside academia → Contact.**
 
 Research deliberately sits first: it's the part aimed at researchers and
 scholarship reviewers. Each section is hidden automatically if its data list is
