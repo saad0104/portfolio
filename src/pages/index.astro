@@ -1,0 +1,484 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import Section from '../components/Section.astro';
+import ResearchEntry from '../components/ResearchEntry.astro';
+import PublicationItem from '../components/PublicationItem.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import ArticleRow from '../components/ArticleRow.astro';
+import CompetitionRow from '../components/CompetitionRow.astro';
+import CertificationRow from '../components/CertificationRow.astro';
+import EducationRow from '../components/EducationRow.astro';
+
+import { withBase } from '../lib/paths';
+import { site } from '../data/site';
+import type { Publication } from '../data/types';
+import { research, researchInterests, researchProfiles, researchCollaboration } from '../data/research';
+import { publications, publicationsHeading, publicationsNote } from '../data/publications';
+import { currentWork } from '../data/currentWork';
+import { projects } from '../data/projects';
+import { competitions } from '../data/competitions';
+import { certifications } from '../data/certifications';
+import { skills } from '../data/skills';
+import { education } from '../data/education';
+import { outsideItems } from '../data/outside';
+import { getArticles, mediumProfileUrl } from '../lib/medium';
+
+// Featured projects first, then the rest — one grid so the last card doesn't
+// stretch across the full row on its own.
+const orderedProjects = [...projects].sort(
+  (a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured))
+);
+
+// Group outputs by the platform they appeared on (journal, conference, preprint…).
+const PLATFORM_ORDER = [
+  'Journal',
+  'Conference',
+  'Preprint',
+  'Poster',
+  'Talk',
+  'Dataset',
+  'Manuscript',
+  'Other',
+];
+
+const platformOf = (item: Publication) =>
+  (item.platform || item.type.replace(/\s+(paper|article)$/i, '')).trim() || 'Other';
+
+const platformCounts = publications.reduce<Record<string, number>>((counts, item) => {
+  const platform = platformOf(item);
+  counts[platform] = (counts[platform] ?? 0) + 1;
+  return counts;
+}, {});
+
+const publicationPlatforms = Object.keys(platformCounts).sort((a, b) => {
+  const rank = (value: string) => {
+    const index = PLATFORM_ORDER.indexOf(value);
+    return index === -1 ? PLATFORM_ORDER.length : index;
+  };
+  return rank(a) - rank(b) || a.localeCompare(b);
+});
+
+// Pulled from the Medium RSS feed at build time; falls back to a manual list.
+const { articles } = await getArticles();
+const mediumProfile = mediumProfileUrl();
+---
+
+<BaseLayout>
+  <Hero />
+
+  {
+    research.length > 0 && (
+      <Section
+        id="research"
+        kicker="Research"
+        title="What I work on"
+        subtitle="I work at the intersection of machine learning, natural language processing and cybersecurity. My interests include misinformation detection, multimodal learning, low-resource language processing and applying machine learning to IoT and network security."
+      >
+        {researchInterests.length > 0 && (
+          <ul class="interests">
+            {researchInterests.map((interest) => (
+              <li class="pill">{interest}</li>
+            ))}
+          </ul>
+        )}
+
+        <div class="research">
+          {research.map((item) => (
+            <ResearchEntry item={item} />
+          ))}
+        </div>
+
+        {publications.length > 0 && (
+          <div class="subsection" id="publications">
+            <h3 class="subsection__title">{publicationsHeading}</h3>
+            {publicationsNote && <p class="subsection__note">{publicationsNote}</p>}
+
+            <div class="pub-filter" role="group" aria-label="Filter publications by platform">
+              <button
+                class="pub-tab is-active"
+                type="button"
+                data-pub-filter="all"
+                aria-pressed="true"
+              >
+                All <span class="pub-tab__count">{publications.length}</span>
+              </button>
+              {publicationPlatforms.map((platform) => (
+                <button
+                  class="pub-tab"
+                  type="button"
+                  data-pub-filter={platform}
+                  aria-pressed="false"
+                >
+                  {platform} <span class="pub-tab__count">{platformCounts[platform]}</span>
+                </button>
+              ))}
+            </div>
+
+            <div class="pubs" data-pub-list data-pub-limit="3" data-mode="all">
+              {publications.map((item) => (
+                <PublicationItem item={item} />
+              ))}
+            </div>
+
+            <div class="pub-more-wrap">
+              <button class="btn pub-more" type="button" data-pub-more hidden>
+                See more <span class="pub-more__count" data-pub-more-count></span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {researchProfiles.length > 0 && (
+          <div class="profiles">
+            <span class="profiles__label">Find my work on</span>
+            <div class="hero__links">
+              {researchProfiles.map((profile) => (
+                <a class="btn" href={profile.url} target="_blank" rel="noopener">
+                  {profile.label} ↗
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {
+          researchCollaboration.open && (
+            <div class="collab">
+              <div>
+                <h3 class="collab__title">{researchCollaboration.heading}</h3>
+                <p class="collab__blurb">{researchCollaboration.blurb}</p>
+              </div>
+              <a
+                class="btn btn--primary"
+                href={`mailto:${site.email}?subject=Research%20collaboration`}
+              >
+                Email me
+              </a>
+            </div>
+          )
+        }
+      </Section>
+    )
+  }
+
+  {
+    currentWork.length > 0 && (
+      <Section
+        id="now"
+        kicker="Right now"
+        title="Currently working on"
+        subtitle="What I'm actively building right now."
+      >
+        <div class="now">
+          {currentWork.map((item) => (
+            <article class="now__item">
+              <div class="now__head">
+                {item.status && (
+                  <span class="now__status">
+                    <span class="now__dot" aria-hidden="true" />
+                    {item.status}
+                  </span>
+                )}
+                {item.period && <span class="now__period">{item.period}</span>}
+              </div>
+
+              <h3 class="now__title">{item.title}</h3>
+              <p class="now__desc">{item.description}</p>
+
+              {item.tags && item.tags.length > 0 && (
+                <ul class="pills now__tags">
+                  {item.tags.map((tag) => (
+                    <li class="pill">{tag}</li>
+                  ))}
+                </ul>
+              )}
+
+              {item.link && (
+                <p class="now__link">
+                  <a
+                    href={withBase(item.link.url)}
+                    target={item.link.url.startsWith('http') ? '_blank' : undefined}
+                    rel={item.link.url.startsWith('http') ? 'noopener' : undefined}
+                  >
+                    {item.link.label} {item.link.url.startsWith('http') ? '↗' : '→'}
+                  </a>
+                </p>
+              )}
+            </article>
+          ))}
+        </div>
+      </Section>
+    )
+  }
+
+  {
+    projects.length > 0 && (
+      <Section
+        id="projects"
+        kicker="Selected work"
+        title="Projects"
+        subtitle="Built for courses, competitions and fun."
+      >
+        <div class="grid grid--2">
+          {orderedProjects.map((project) => (
+            <ProjectCard project={project} />
+          ))}
+        </div>
+      </Section>
+    )
+  }
+
+  {
+    articles.length > 0 && (
+      <Section
+        id="writing"
+        kicker="Writing"
+        title="Writing"
+        subtitle="Notes on research, engineering and studying computer science."
+      >
+        <div class="rows">
+          {articles.map((article) => (
+            <ArticleRow article={article} />
+          ))}
+        </div>
+
+        {mediumProfile && (
+          <p style="margin-top: 1.75rem;">
+            <a class="btn" href={mediumProfile} target="_blank" rel="noopener">
+              More on Medium ↗
+            </a>
+          </p>
+        )}
+      </Section>
+    )
+  }
+
+  <Section id="about" kicker="About me" title="A bit about me">
+    <div class="about">
+      {site.about.map((paragraph) => (
+        <p>{paragraph}</p>
+      ))}
+    </div>
+  </Section>
+
+  {
+    education.length > 0 && (
+      <Section id="education" kicker="Education" title="Where I study">
+        <div class="rows">
+          {education.map((item) => (
+            <EducationRow item={item} />
+          ))}
+        </div>
+      </Section>
+    )
+  }
+
+  {
+    skills.length > 0 && (
+      <Section id="skills" kicker="Toolbox" title="Skills">
+        <div class="skills">
+          {skills.map((group) => (
+            <div>
+              <h3 class="skill__title">{group.title}</h3>
+              <ul class="pills">
+                {group.items.map((item) => (
+                  <li class="pill">{item}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </Section>
+    )
+  }
+
+  {
+    competitions.length > 0 && (
+      <Section id="competitions" kicker="Wins & awards" title="Competitions & Achievements">
+        <div class="rows">
+          {competitions.map((item) => (
+            <CompetitionRow item={item} />
+          ))}
+        </div>
+      </Section>
+    )
+  }
+
+  {
+    certifications.length > 0 && (
+      <Section id="certifications" kicker="Learning" title="Certifications & Courses">
+        <div class="rows rows--grid">
+          {certifications.map((item) => (
+            <CertificationRow item={item} />
+          ))}
+        </div>
+      </Section>
+    )
+  }
+
+  {
+    outsideItems.length > 0 && (
+      <Section
+        id="outside"
+        kicker="Off the clock"
+        title="Outside academia"
+        subtitle="Football, design and community — away from the keyboard."
+      >
+        <div class="outside">
+          {
+            outsideItems.map((item, index) => (
+              <details class="outside-item">
+                <summary class="outside-summary">
+                  <span class="outside-index" aria-hidden="true">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <span class="outside-heading">
+                    <span class="outside-title">{item.title}</span>
+                    {item.summary && <span class="outside-teaser">{item.summary}</span>}
+                  </span>
+                  <svg
+                    class="outside-chevron"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 16 16"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M4 6.5 8 10.5 12 6.5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </summary>
+
+                <div class="outside-panel">
+                  <div
+                    class:list={[
+                      'outside-panel__inner',
+                      { 'outside-panel__inner--text': !item.image?.src },
+                    ]}
+                  >
+                    {item.image && item.image.src && (
+                      <figure class="outside-media">
+                        <img
+                          src={withBase(item.image.src)}
+                          alt={item.image.alt}
+                          loading="lazy"
+                        />
+                        {item.image.caption && <figcaption>{item.image.caption}</figcaption>}
+                      </figure>
+                    )}
+
+                    <div class="outside-body">
+                      <p>{item.paragraph}</p>
+
+                      {item.links && item.links.length > 0 && (
+                        <ul class="outside-links">
+                          {item.links.map((link) => (
+                            <li>
+                              <a
+                                href={withBase(link.url)}
+                                target={link.url.startsWith('http') ? '_blank' : undefined}
+                                rel={link.url.startsWith('http') ? 'noopener' : undefined}
+                              >
+                                {link.label} {link.url.startsWith('http') ? '↗' : '→'}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </details>
+            ))
+          }
+        </div>
+      </Section>
+    )
+  }
+
+  <Section id="contact" kicker="Say hello" title="Get in touch">
+    <div class="contact">
+      <p>
+        I'm open to internships, research collaborations and interesting projects. The best way to
+        reach me is email.
+      </p>
+      <div class="hero__links">
+        <a class="btn btn--primary" href={`mailto:${site.email}`}>{site.email}</a>
+      </div>
+    </div>
+  </Section>
+</BaseLayout>
+
+<script>
+  // Platform tabs + "see more" for the research outputs list.
+  document.querySelectorAll<HTMLElement>('[data-pub-list]').forEach((list) => {
+    const section = list.closest('.subsection');
+    if (!section) return;
+
+    const tabs = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-pub-filter]'));
+    const more = section.querySelector<HTMLButtonElement>('[data-pub-more]');
+    const moreCount = section.querySelector<HTMLElement>('[data-pub-more-count]');
+    const items = Array.from(list.querySelectorAll<HTMLElement>('.pub'));
+    const limit = Number(list.dataset.pubLimit) || items.length;
+
+    let filter = 'all';
+    let expanded = false;
+
+    const render = () => {
+      let matched = 0;
+      let shown = 0;
+
+      items.forEach((item) => {
+        const matches = filter === 'all' || item.dataset.platform === filter;
+        let visible = matches;
+
+        if (matches) {
+          matched += 1;
+          if (filter === 'all' && !expanded && shown >= limit) {
+            visible = false;
+          } else {
+            shown += 1;
+          }
+        }
+
+        item.hidden = !visible;
+      });
+
+      list.dataset.mode = filter === 'all' ? 'all' : 'platform';
+
+      const remaining = matched - shown;
+      const canExpand = filter === 'all' && remaining > 0 && !expanded;
+
+      if (more) more.hidden = !canExpand;
+      if (moreCount) moreCount.textContent = canExpand ? `(${remaining} more)` : '';
+    };
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        filter = tab.dataset.pubFilter || 'all';
+        expanded = false;
+
+        tabs.forEach((other) => {
+          const active = other === tab;
+          other.classList.toggle('is-active', active);
+          other.setAttribute('aria-pressed', String(active));
+        });
+
+        render();
+      });
+    });
+
+    more?.addEventListener('click', () => {
+      expanded = true;
+      render();
+    });
+
+    render();
+  });
+</script>

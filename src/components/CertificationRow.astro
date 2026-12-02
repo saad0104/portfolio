@@ -1,0 +1,37 @@
+---
+import type { Certification } from '../data/types';
+import { withBase } from '../lib/paths';
+
+interface Props {
+  item: Certification;
+}
+
+const { item } = Astro.props;
+---
+
+<div class="row">
+  <div class="row__top">
+    <span class="row__title">
+      {item.credentialUrl ? (
+        <a href={withBase(item.credentialUrl)} target="_blank" rel="noopener">
+          {item.name} ↗
+        </a>
+      ) : (
+        item.name
+      )}
+    </span>
+    <span class="row__when">{item.date}</span>
+  </div>
+
+  <p class="row__sub">{item.issuer}</p>
+
+  {
+    item.tags && item.tags.length > 0 && (
+      <ul class="pills" style="margin-top: 0.6rem;">
+        {item.tags.map((tag) => (
+          <li class="pill">{tag}</li>
+        ))}
+      </ul>
+    )
+  }
+</div>

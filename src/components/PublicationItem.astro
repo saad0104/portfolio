@@ -1,0 +1,110 @@
+---
+import type { Publication } from '../data/types';
+import { selfAliases } from '../data/publications';
+import { researchInterests } from '../data/research';
+import { withBase } from '../lib/paths';
+
+interface Props {
+  item: Publication;
+}
+
+const { item } = Astro.props;
+
+const isSelf = (author: string) =>
+  selfAliases.some((alias) => author.toLowerCase().includes(alias.toLowerCase()));
+
+/** "Conference paper" → "Conference"; an explicit `platform` always wins. */
+const platform =
+  (item.platform || item.type.replace(/\s+(paper|article)$/i, '')).trim() || 'Other';
+
+const links = [
+  item.doi && { label: 'DOI', url: `https://doi.org/${item.doi}` },
+  item.url && { label: 'Link', url: item.url },
+  item.pdfUrl && { label: 'PDF', url: item.pdfUrl },
+  item.codeUrl && { label: 'Code', url: item.codeUrl },
+  item.datasetUrl && { label: 'Dataset', url: item.datasetUrl },
+].filter((link): link is { label: string; url: string } => Boolean(link));
+
+// Topics are resolved against the research interests so a keyword edited there
+// is reflected here automatically instead of drifting out of sync.
+const canonicalTopic = new Map(researchInterests.map((interest) => [interest.toLowerCase(), interest]));
+const unknownTopics = (item.topics ?? []).filter((topic) => !canonicalTopic.has(topic.toLowerCase()));
+
+if (unknownTopics.length > 0) {
+  console.warn(
+    `[publications] "${item.title}" lists topics that are not in researchInterests: ` +
+      `${unknownTopics.join(', ')}. Add them to src/data/research.ts to keep the wording in sync.`
+  );
+}
+
+const topicText = (item.topics ?? [])
+  .map((topic) => canonicalTopic.get(topic.toLowerCase()) ?? topic)
+  .join(', ');
+---
+
+<article class="pub" data-platform={platform}>
+  <div class="pub__top">
+    <div class="pub__tags">
+      <span class="badge pub__platform">{platform}</span>
+      {item.status && item.status !== item.type && <span class="pub__status">{item.status}</span>}
+    </div>
+    <span class="pub__year">{item.year}</span>
+  </div>
+
+  <h3 class="pub__title">
+    {item.url ? <a href={withBase(item.url)} target="_blank" rel="noopener">{item.title}</a> : item.title}
+  </h3>
+
+  {
+    item.authors.length > 0 && (
+      <p class="pub__authors">
+        {item.authors.map((author, index) => (
+          <>
+            {index > 0 && ', '}
+            <span class={isSelf(author) ? 'pub__me' : undefined}>{author}</span>
+          </>
+        ))}
+      </p>
+    )
+  }
+
+  <div class="pub__meta">
+    <div class="pub__row">
+      <span class="pub__label">Venue</span>
+      <span class="pub__venue">{item.venue}</span>
+    </div>
+
+    {
+      topicText && (
+        <div class="pub__row">
+          <span class="pub__label">Topics</span>
+          <span class="pub__note">{topicText}</span>
+        </div>
+      )
+    }
+
+    {
+      item.note && (
+        <div class="pub__row">
+          <span class="pub__label">Note</span>
+          <span class="pub__note">{item.note}</span>
+        </div>
+      )
+    }
+
+    {
+      links.length > 0 && (
+        <div class="pub__row">
+          <span class="pub__label">Links</span>
+          <span class="pub__links">
+            {links.map((link) => (
+              <a href={withBase(link.url)} target="_blank" rel="noopener">
+                {link.label} ↗
+              </a>
+            ))}
+          </span>
+        </div>
+      )
+    }
+  </div>
+</article>

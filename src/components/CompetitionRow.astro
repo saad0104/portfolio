@@ -1,0 +1,41 @@
+---
+import type { Competition } from '../data/types';
+import { withBase } from '../lib/paths';
+
+interface Props {
+  item: Competition;
+}
+
+const { item } = Astro.props;
+---
+
+<div class="row">
+  <div class="row__top">
+    <span class="row__title">{item.name}</span>
+    <span class="row__when">{item.period}</span>
+  </div>
+
+  {
+    (item.placement || item.organizer) && (
+      <p class="row__sub">
+        {item.placement && <span class="badge">{item.placement}</span>}
+        {item.placement && item.organizer && <span> · </span>}
+        {item.organizer}
+      </p>
+    )
+  }
+
+  <p class="row__body">
+    {item.details}
+    {
+      item.link && (
+        <>
+          {' '}
+          <a href={withBase(item.link)} target="_blank" rel="noopener">
+            More ↗
+          </a>
+        </>
+      )
+    }
+  </p>
+</div>

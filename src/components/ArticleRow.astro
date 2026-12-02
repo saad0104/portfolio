@@ -1,0 +1,36 @@
+---
+import type { Article } from '../data/types';
+
+interface Props {
+  article: Article;
+}
+
+const { article } = Astro.props;
+
+const dateLabel = article.date
+  ? new Date(article.date).toLocaleDateString('en-GB', { year: 'numeric', month: 'short' })
+  : '';
+
+const meta = [dateLabel, article.readingTime].filter(Boolean).join(' · ');
+---
+
+<article class="row">
+  <div class="row__top">
+    <a class="row__title article__title" href={article.url} target="_blank" rel="noopener">
+      {article.title} ↗
+    </a>
+    {meta && <span class="row__when">{meta}</span>}
+  </div>
+
+  {article.summary && <p class="row__body">{article.summary}</p>}
+
+  {
+    article.tags && article.tags.length > 0 && (
+      <ul class="pills" style="margin-top: 0.75rem;">
+        {article.tags.map((tag) => (
+          <li class="pill">{tag}</li>
+        ))}
+      </ul>
+    )
+  }
+</article>

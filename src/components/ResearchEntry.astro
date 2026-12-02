@@ -1,0 +1,114 @@
+---
+import type { ResearchProject } from '../data/types';
+import { withBase } from '../lib/paths';
+
+interface Props {
+  item: ResearchProject;
+}
+
+const { item } = Astro.props;
+---
+
+<article class="research__entry">
+  <div class="research__head">
+    {item.status && <span class="badge">{item.status}</span>}
+    {(item.role || item.lab) && (
+      <span class="research__role">{item.role}{item.role && item.lab ? ' · ' : ''}{item.lab}</span>
+    )}
+    <span class="research__period">{item.period}</span>
+  </div>
+
+  <h3 class="research__title">{item.title}</h3>
+
+  {item.advisor && <p class="research__advisor">Advised by {item.advisor}</p>}
+
+  {item.highlight && <p class="research__highlight">{item.highlight}</p>}
+
+  {
+    item.question && (
+      <p class="research__question">
+        <span class="research__qlabel">Research question</span>
+        {item.question}
+      </p>
+    )
+  }
+
+  {
+    item.summary && (
+      <details class="fold research__details">
+        <summary class="fold__toggle">
+          <span class="fold__toggle-closed">Details</span>
+          <span class="fold__toggle-open">Hide details</span>
+        </summary>
+
+        <p class="research__summary">{item.summary}</p>
+      </details>
+    )
+  }
+
+  <div class="research__cols">
+    {
+      item.contribution.length > 0 && (
+        <div>
+          <h4 class="research__block-title">My contribution</h4>
+          <ul class="research__list">
+            {item.contribution.map((entry) => (
+              <li>{entry}</li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+
+    {
+      item.findings && item.findings.length > 0 && (
+        <div>
+          <h4 class="research__block-title">Findings so far</h4>
+          <ul class="research__list">
+            {item.findings.map((entry) => (
+              <li>{entry}</li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+  </div>
+
+  {
+    item.methods && item.methods.length > 0 && (
+      <div class="research__tagrow">
+        <h4 class="research__block-title">Methods &amp; tools</h4>
+        <ul class="pills">
+          {item.methods.map((method) => (
+            <li class="pill">{method}</li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+
+  {
+    item.keywords && item.keywords.length > 0 && (
+      <div class="research__tagrow">
+        <h4 class="research__block-title">Keywords</h4>
+        <ul class="pills">
+          {item.keywords.map((keyword) => (
+            <li class="pill">{keyword}</li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+
+  {
+    item.links && item.links.length > 0 && (
+      <div class="research__links">
+        {item.links.map((link) => (
+          <a class="btn" href={withBase(link.url)} target="_blank" rel="noopener">
+            {link.label} ↗
+          </a>
+        ))}
+      </div>
+    )
+  }
+</article>

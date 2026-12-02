@@ -1,0 +1,28 @@
+---
+import { site } from '../data/site';
+import { researchProfiles } from '../data/research';
+import { outsideItems } from '../data/outside';
+import { mediumProfileUrl } from '../lib/medium';
+import { withBase } from '../lib/paths';
+
+const year = new Date().getFullYear();
+const medium = mediumProfileUrl();
+
+// A single list of every public profile on the site: hero links, research
+// profiles, Medium and any links added to the Outside academia section.
+const profileLinks = [
+  ...site.links,
+  ...(medium ? [{ label: 'Medium', url: medium }] : []),
+  ...researchProfiles,
+  ...outsideItems.flatMap((item) => item.links ?? []),
+].filter(
+  (link, index, all) => all.findIndex((candidate) => candidate.url === link.url) === index
+);
+---
+
+<footer class="footer container">
+  <span>© {year} {site.name}</span>
+  <span class="footer__links">
+    {profileLinks.map((link) => <a href={withBase(link.url)}>{link.label}</a>)}
+  </span>
+</footer>

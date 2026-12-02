@@ -1,0 +1,60 @@
+---
+import type { Project } from '../data/types';
+import { withBase } from '../lib/paths';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+---
+
+<article class="card">
+  {project.image && <img class="card__image" src={withBase(project.image)} alt="" loading="lazy" />}
+
+  <h3 class="card__title">{project.title}</h3>
+
+  <div class="card__meta">
+    <span>{project.category}</span>
+    <span aria-hidden="true">·</span>
+    <span>{project.period}</span>
+  </div>
+
+  <p class="card__summary">{project.summary}</p>
+
+  {
+    project.highlights.length > 0 && (
+      <details class="fold card__details">
+        <summary class="fold__toggle">
+          <span class="fold__toggle-closed">Details</span>
+          <span class="fold__toggle-open">Hide details</span>
+        </summary>
+        <ul class="highlights">
+          {project.highlights.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </details>
+    )
+  }
+
+  <div class="card__footer">
+    <ul class="pills" style="margin-bottom: 1rem;">
+      {project.tech.map((t) => (
+        <li class="pill">{t}</li>
+      ))}
+    </ul>
+
+    {
+      project.links && project.links.length > 0 && (
+        <div class="card__links">
+          {project.links.map((link) => (
+            <a href={withBase(link.url)} target="_blank" rel="noopener">
+              {link.label} ↗
+            </a>
+          ))}
+        </div>
+      )
+    }
+  </div>
+</article>

@@ -1,0 +1,106 @@
+---
+import { site } from '../data/site';
+import { research } from '../data/research';
+import { publications } from '../data/publications';
+import { projects } from '../data/projects';
+import { education } from '../data/education';
+import { competitions } from '../data/competitions';
+import { certifications } from '../data/certifications';
+import { currentWork } from '../data/currentWork';
+import { outsideItems } from '../data/outside';
+import ThemeControls from './ThemeControls.astro';
+
+// Only link to sections that actually render, so empty sections don't leave
+// dead anchors in the nav. Order mirrors the page; "Now" sits before Projects
+// and "Outside" sits before the final Contact section.
+const allItems = [
+  { href: '#research', label: 'Research', show: research.length > 0 },
+  { href: '#publications', label: 'Publications', show: publications.length > 0 },
+  { href: '#now', label: 'Now', show: currentWork.length > 0 },
+  { href: '#projects', label: 'Projects', show: projects.length > 0 },
+  { href: '#writing', label: 'Writing', show: true },
+  { href: '#about', label: 'About', show: true },
+  { href: '#education', label: 'Education', show: education.length > 0 },
+  { href: '#competitions', label: 'Awards', show: competitions.length > 0 },
+  { href: '#certifications', label: 'Courses', show: certifications.length > 0 },
+  { href: '#outside', label: 'Outside', show: outsideItems.length > 0 },
+  { href: '#contact', label: 'Contact', show: true },
+];
+
+const navItems = allItems.filter((item) => item.show);
+---
+
+<header class="nav">
+  <div class="container nav__inner">
+    <a class="nav__brand" href="#top">{site.name}</a>
+
+    <nav class="nav__links" aria-label="Primary">
+      {navItems.map((item) => <a class="nav__link" href={item.href}>{item.label}</a>)}
+    </nav>
+
+    <div class="nav__actions">
+      <button
+        class="icon-btn nav__menu"
+        type="button"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="nav-menu"
+      >
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+          <path
+            d="M2.5 4.75h13M2.5 9h13M2.5 13.25h13"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"></path>
+        </svg>
+      </button>
+      <ThemeControls />
+    </div>
+  </div>
+
+  <div class="nav__menu-panel" id="nav-menu" hidden>
+    <nav class="nav__menu-links" aria-label="Sections">
+      {navItems.map((item) => <a href={item.href}>{item.label}</a>)}
+    </nav>
+  </div>
+</header>
+
+<script is:inline>
+  (function () {
+    var toggle = document.querySelector('.nav__menu');
+    var panel = document.getElementById('nav-menu');
+    if (!toggle || !panel) return;
+
+    function close() {
+      panel.hidden = true;
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-label', 'Open menu');
+    }
+
+    toggle.addEventListener('click', function () {
+      var willOpen = panel.hidden;
+      panel.hidden = !willOpen;
+      toggle.setAttribute('aria-expanded', String(willOpen));
+      toggle.setAttribute('aria-label', willOpen ? 'Close menu' : 'Open menu');
+    });
+
+    panel.querySelectorAll('a').forEach(function (link) {
+      link.addEventListener('click', close);
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !panel.hidden) {
+        close();
+        toggle.focus();
+      }
+    });
+
+    document.addEventListener('click', function (event) {
+      if (!panel.hidden && !panel.contains(event.target) && !toggle.contains(event.target)) close();
+    });
+
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 900) close();
+    });
+  })();
+</script>

@@ -1,0 +1,43 @@
+---
+import type { Education } from '../data/types';
+
+interface Props {
+  item: Education;
+}
+
+const { item } = Astro.props;
+---
+
+<div class="row">
+  <div class="row__top">
+    <span class="row__title">{item.degree}</span>
+    <span class="row__when">{item.period}</span>
+  </div>
+
+  <p class="row__sub">
+    {item.school}
+    {item.gpa && <span> · GPA {item.gpa}</span>}
+  </p>
+
+  {
+    item.results && item.results.length > 0 && (
+      <p class="education__results">
+        {item.results.map((result) => (
+          <span>
+            {result.label}: <strong>{result.value}</strong>
+          </span>
+        ))}
+      </p>
+    )
+  }
+
+  {
+    item.details && item.details.length > 0 && (
+      <ul class="highlights" style="margin: 0.6rem 0 0;">
+        {item.details.map((d) => (
+          <li>{d}</li>
+        ))}
+      </ul>
+    )
+  }
+</div>

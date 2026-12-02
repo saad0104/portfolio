@@ -1,0 +1,78 @@
+---
+import { site } from '../data/site';
+import { withBase } from '../lib/paths';
+
+// Fallback shown when no avatar image is set yet.
+const initials = site.name
+  .split(/\s+/)
+  .filter(Boolean)
+  .slice(0, 2)
+  .map((word) => word[0]?.toUpperCase() ?? '')
+  .join('');
+---
+
+<section class:list={['hero container', { 'hero--initials': !site.avatar }]} id="top">
+  <div class="hero__inner">
+    <div class="hero__text">
+      {
+        site.availability && (
+          <p class="hero__status">
+            <span class="dot" aria-hidden="true" />
+            {site.availability}
+          </p>
+        )
+      }
+
+      <h1 class="hero__name">{site.name}</h1>
+
+      <p class="hero__tagline">{site.tagline}</p>
+
+      {
+        (site.degree || site.university) && (
+          <p class="hero__education">
+            {site.degree && <span class="hero__degree">{site.degree}</span>}
+            {site.degree && site.university && (
+              <span class="hero__sep" aria-hidden="true">
+                ·
+              </span>
+            )}
+            {site.university && <span>{site.university}</span>}
+          </p>
+        )
+      }
+
+      {site.location && <p class="hero__location">{site.location}</p>}
+
+      <div class="hero__links">
+        {
+          site.resumeUrl && (
+            <a class="btn btn--primary" href={withBase(site.resumeUrl)} target="_blank" rel="noopener">
+              Download CV
+            </a>
+          )
+        }
+        {
+          site.links.map((link) => (
+            <a class="btn" href={withBase(link.url)}>
+              {link.label}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="hero__portrait">
+      <div class="hero__avatar">
+        {
+          site.avatar ? (
+            <img src={withBase(site.avatar)} alt={`Portrait of ${site.name}`} width="460" height="460" />
+          ) : (
+            <div class="hero__initials" aria-hidden="true">
+              {initials}
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</section>

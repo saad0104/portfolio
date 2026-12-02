@@ -1,0 +1,114 @@
+---
+/**
+ * Appearance picker: light/dark mode + accent colour.
+ * The chosen values are stored in localStorage and applied by a tiny inline
+ * script, so they survive page reloads and are set before first paint
+ * (see BaseLayout.astro).
+ */
+const accents = ['indigo', 'violet', 'teal', 'emerald', 'orange', 'rose'];
+---
+
+<div class="appearance">
+  <button
+    class="icon-btn"
+    id="appearance-toggle"
+    type="button"
+    aria-expanded="false"
+    aria-haspopup="true"
+    aria-label="Change appearance"
+    title="Change appearance"
+  >
+    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+      <circle cx="9" cy="9" r="6.6" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
+      <path d="M9 2.4a6.6 6.6 0 0 0 0 13.2Z" fill="currentColor"></path>
+    </svg>
+  </button>
+
+  <div class="appearance__panel" id="appearance-panel" hidden>
+    <div class="appearance__group">
+      <span class="appearance__label">Mode</span>
+      <div class="seg" role="group" aria-label="Colour mode">
+        <button class="seg__btn" type="button" data-mode="light">Light</button>
+        <button class="seg__btn" type="button" data-mode="dark">Dark</button>
+      </div>
+    </div>
+
+    <div class="appearance__group">
+      <span class="appearance__label">Accent</span>
+      <div class="swatches" role="group" aria-label="Accent colour">
+        {
+          accents.map((accent) => (
+            <button class="swatch" type="button" data-swatch={accent} aria-label={accent}></button>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    var root = document.documentElement;
+    var toggle = document.getElementById('appearance-toggle');
+    var panel = document.getElementById('appearance-panel');
+    if (!toggle || !panel) return;
+
+    var modeButtons = panel.querySelectorAll('[data-mode]');
+    var swatches = panel.querySelectorAll('[data-swatch]');
+
+    function sync() {
+      var theme = root.dataset.theme || 'light';
+      var accent = root.dataset.accent || 'indigo';
+      modeButtons.forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b.dataset.mode === theme));
+      });
+      swatches.forEach(function (s) {
+        s.setAttribute('aria-pressed', String(s.dataset.swatch === accent));
+      });
+    }
+
+    function close() {
+      panel.hidden = true;
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+
+    toggle.addEventListener('click', function (event) {
+      event.stopPropagation();
+      panel.hidden = !panel.hidden;
+      toggle.setAttribute('aria-expanded', String(!panel.hidden));
+    });
+
+    modeButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        root.dataset.theme = btn.dataset.mode;
+        try {
+          localStorage.setItem('theme', btn.dataset.mode);
+        } catch (e) {}
+        sync();
+      });
+    });
+
+    swatches.forEach(function (swatch) {
+      swatch.addEventListener('click', function () {
+        root.dataset.accent = swatch.dataset.swatch;
+        try {
+          localStorage.setItem('accent', swatch.dataset.swatch);
+        } catch (e) {}
+        sync();
+      });
+    });
+
+    document.addEventListener('click', function (event) {
+      if (!panel.hidden && !panel.contains(event.target) && event.target !== toggle) close();
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !panel.hidden) {
+        close();
+        toggle.focus();
+      }
+    });
+
+    sync();
+  })();
+</script>
