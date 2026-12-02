@@ -34,7 +34,7 @@ export const site: SiteInfo = {
     "I am currently looking for internships and research opportunities.",
   ],
 
-  email: "saad.csecu@gmail.com",
+  email: "contact@saadalmahmud.me",
 
   // Drop a PDF named resume.pdf into `public/`, then set this to '/resume.pdf'.
   // Left empty so the site doesn't show a download button that 404s.
@@ -44,7 +44,7 @@ export const site: SiteInfo = {
   links: [
     { label: "GitHub", url: "https://github.com/saad0104" },
     { label: "LinkedIn", url: "https://linkedin.com/in/saad0104" },
-    { label: "Email", url: "mailto:saad.csecu@gmail.com" },
+    { label: "Email", url: "mailto:contact@saadalmahmud.me" },
   ],
 
   meta: {
