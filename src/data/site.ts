@@ -48,7 +48,7 @@ export const site: SiteInfo = {
   ],
 
   meta: {
-    title: "Saad Al Mahmud — Machine Learning, NLP & Cybersecurity",
+    title: "Saad Al Mahmud — NLP & Cybersecurity",
     description:
       "Computer Science undergraduate at the University of Chittagong. Research on NLP, multimodal misinformation detection, large language models and cybersecurity.",
   },
