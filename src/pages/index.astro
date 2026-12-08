@@ -250,6 +250,25 @@ const mediumProfile = mediumProfileUrl();
   }
 
   {
+    skills.length > 0 && (
+      <Section id="skills" kicker="Toolbox" title="Skills">
+        <div class="skills">
+          {skills.map((group) => (
+            <div>
+              <h3 class="skill__title">{group.title}</h3>
+              <ul class="pills">
+                {group.items.map((item) => (
+                  <li class="pill">{item}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </Section>
+    )
+  }
+
+  {
     articles.length > 0 && (
       <Section
         id="writing"
@@ -270,25 +289,6 @@ const mediumProfile = mediumProfileUrl();
             </a>
           </p>
         )}
-      </Section>
-    )
-  }
-
-  {
-    skills.length > 0 && (
-      <Section id="skills" kicker="Toolbox" title="Skills">
-        <div class="skills">
-          {skills.map((group) => (
-            <div>
-              <h3 class="skill__title">{group.title}</h3>
-              <ul class="pills">
-                {group.items.map((item) => (
-                  <li class="pill">{item}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
       </Section>
     )
   }

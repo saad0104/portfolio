@@ -3,6 +3,9 @@ import '../styles/global.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
+import { researchInterests, researchProfiles } from '../data/research';
+import { outsideItems } from '../data/outside';
+import { mediumProfileUrl } from '../lib/medium';
 import { withBase } from '../lib/paths';
 
 interface Props {
@@ -13,6 +16,37 @@ interface Props {
 const { title = site.meta.title, description = site.meta.description } = Astro.props;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const socialImage = Astro.site ? new URL(withBase('/images/og.png'), Astro.site).href : undefined;
+const portrait =
+  Astro.site && site.avatar ? new URL(withBase(site.avatar), Astro.site).href : undefined;
+
+const sameAs = Array.from(
+  new Set(
+    [
+      ...site.links.map((link) => link.url).filter((url) => url.startsWith('http')),
+      ...researchProfiles.map((profile) => profile.url),
+      mediumProfileUrl(),
+      ...outsideItems.flatMap((item) => item.links?.map((link) => link.url) ?? []),
+    ].filter(Boolean)
+  )
+);
+
+const personJsonLd = canonical
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'Person',
+      name: site.name,
+      url: canonical,
+      description,
+      jobTitle: 'Computer Science Undergraduate',
+      affiliation: site.university
+        ? { '@type': 'CollegeOrUniversity', name: site.university }
+        : undefined,
+      knowsAbout: researchInterests,
+      sameAs,
+      ...(portrait ? { image: portrait } : {}),
+      ...(site.email ? { email: site.email } : {}),
+    }
+  : undefined;
 ---
 
 <!doctype html>
@@ -25,7 +59,9 @@ const socialImage = Astro.site ? new URL(withBase('/images/og.png'), Astro.site)
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content={site.name} />
+    <meta name="robots" content="index, follow" />
     {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="sitemap" type="application/xml" href={withBase('/sitemap.xml')} />
 
     <!-- Open Graph / social preview -->
     <meta property="og:type" content="website" />
@@ -70,6 +106,10 @@ const socialImage = Astro.site ? new URL(withBase('/images/og.png'), Astro.site)
         }
       })();
     </script>
+
+    {personJsonLd && (
+      <script type="application/ld+json" is:inline set:html={JSON.stringify(personJsonLd)} />
+    )}
   </head>
 
   <body>

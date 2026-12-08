@@ -49,7 +49,7 @@ public/
 ```
 
 The homepage order is defined in `src/pages/index.astro`:
-**Hero → Research (interests, projects, publications, profiles, collaboration) → About → Education → Currently working on → Projects → Writing → Skills → Certifications → Outside academia → Contact.**
+**Hero → Research (interests, projects, publications, profiles, collaboration) → About → Education → Currently working on → Projects → Skills → Writing → Certifications → Outside academia → Contact.**
 
 Research deliberately sits first: it's the part aimed at researchers and
 scholarship reviewers. Each section is hidden automatically if its data list is
@@ -325,11 +325,10 @@ Edit the variables at the top of `src/styles/global.css`:
 
 ## Deploying
 
-Set `SITE_URL` to your real URL at build time (for example
-`SITE_URL=https://saad.example npm run build`), or set it in your host's
-environment settings. If you also use `base`, keep `SITE_URL` to the origin
-only (no path). Canonical and social-preview URLs are only emitted when it's
-set; without it the build is still valid.
+Set `SITE_URL` to override the production URL at build time (for example
+`SITE_URL=https://saad.example npm run build`). The config defaults to
+`https://saadalmahmud.me`, so canonical, Open Graph and sitemap URLs are always
+emitted. If you also use `base`, keep `SITE_URL` to the origin only (no path).
 
 ### Vercel
 1. Push this folder to a GitHub repo.
@@ -347,17 +346,25 @@ This repo is preconfigured for the custom domain `saadalmahmud.me`:
 3. Leave `base` commented out in `astro.config.mjs` because the site is served at the domain root.
 4. Create a public GitHub repo, push to `main`, then open **Settings → Pages** and set **Source = GitHub Actions**.
 5. Add `saadalmahmud.me` under **Custom domain** and enable **Enforce HTTPS** after the certificate is issued.
-6. In Cloudflare DNS, point the apex at GitHub Pages with these A records:
+6. At your DNS provider (currently Namecheap; Cloudflare is optional), point the apex at GitHub Pages with these A records:
    ```
    185.199.108.153
    185.199.109.153
    185.199.110.153
    185.199.111.153
    ```
-   Add a `www` CNAME to `<your-github-username>.github.io`. Keep Cloudflare proxying off until GitHub has issued the HTTPS certificate; after that you can enable it with SSL/TLS set to **Full (strict)**.
+   Add a `www` CNAME to `<your-github-username>.github.io`. Keep any Cloudflare proxying off until GitHub has issued the HTTPS certificate; after that you can enable it with SSL/TLS set to **Full (strict)**.
 
 Links to files in `public/` already respect `base` via `src/lib/paths.ts`, so
 you don't have to rewrite them.
+
+### Search indexing
+The site includes `public/robots.txt`, `src/pages/sitemap.xml.ts` and Person structured data.
+1. Add `saadalmahmud.me` as a **Domain** property in Google Search Console.
+2. Verify it with the DNS TXT record Google provides.
+3. Submit `https://saadalmahmud.me/sitemap.xml` and request indexing for the homepage.
+4. Repeat the sitemap submission in Bing Webmaster Tools.
+5. Keep GitHub, LinkedIn, ORCID, ResearchGate, Medium and Behance profiles linking to the site.
 
 ---
 
